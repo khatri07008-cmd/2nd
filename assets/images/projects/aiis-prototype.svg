@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <rect width="960" height="600" fill="#120B07"/>
+  <g stroke="#4A3224" stroke-width="1" opacity="0.45">
+    <line x1="80" y1="0" x2="80" y2="600"/><line x1="240" y1="0" x2="240" y2="600"/>
+    <line x1="480" y1="0" x2="480" y2="600"/><line x1="720" y1="0" x2="720" y2="600"/>
+    <line x1="880" y1="0" x2="880" y2="600"/>
+    <line x1="0" y1="120" x2="960" y2="120"/><line x1="0" y1="300" x2="960" y2="300"/>
+    <line x1="0" y1="480" x2="960" y2="480"/>
+  </g>
+  <!-- Solar Panel Array -->
+  <polygon points="140,150 320,120 350,235 170,265" fill="#1E130D" stroke="#D98A2B" stroke-width="1.5"/>
+  <line x1="200" y1="140" x2="230" y2="255" stroke="#B87A4B" stroke-width="1"/>
+  <line x1="260" y1="130" x2="290" y2="245" stroke="#B87A4B" stroke-width="1"/>
+  <line x1="155" y1="207" x2="335" y2="177" stroke="#B87A4B" stroke-width="1"/>
+  <line x1="245" y1="250" x2="245" y2="395" stroke="#B87A4B" stroke-width="2"/>
+  <text x="245" y="100" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="3" fill="#D98A2B">PV SOLAR ARRAY · 12V OFF-GRID</text>
+
+  <!-- Central Weatherproof Control Enclosure -->
+  <rect x="395" y="205" width="210" height="190" fill="#1E130D" stroke="#F5ECE0" stroke-width="1.4"/>
+  <rect x="415" y="225" width="170" height="72" fill="#120B07" stroke="#4A3224" stroke-width="1"/>
+  <text x="500" y="255" text-anchor="middle" font-family="monospace" font-size="14" letter-spacing="2" fill="#F5ECE0">ESP32 + AI CORE</text>
+  <text x="500" y="278" text-anchor="middle" font-family="monospace" font-size="11" letter-spacing="2" fill="#D98A2B">MOISTURE: 38% · OPTIMAL</text>
+  <circle cx="435" cy="340" r="6" fill="#D98A2B"/>
+  <text x="452" y="344" font-family="monospace" font-size="11" fill="#C4B39E">LOCAL AP WEB SERVER</text>
+  <rect x="415" y="362" width="170" height="16" fill="none" stroke="#B87A4B" stroke-width="1"/>
+
+  <!-- Soil Bed & Probes -->
+  <line x1="100" y1="455" x2="860" y2="455" stroke="#B87A4B" stroke-width="1.5"/>
+  <rect x="670" y="340" width="120" height="115" fill="#1E130D" stroke="#4A3224" stroke-width="1"/>
+  <text x="730" y="372" text-anchor="middle" font-family="monospace" font-size="12" fill="#F5ECE0">VALVE + PUMP</text>
+  <path d="M605 315 L670 315 L670 365" fill="none" stroke="#D98A2B" stroke-width="1.5"/>
+  <!-- Soil Probe -->
+  <line x1="730" y1="455" x2="730" y2="525" stroke="#D98A2B" stroke-width="2"/>
+  <line x1="744" y1="455" x2="744" y2="525" stroke="#D98A2B" stroke-width="2"/>
+  <text x="737" y="552" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="2" fill="#C4B39E">CAPACITIVE SOIL SENSOR</text>
+
+  <!-- Power Wire -->
+  <path d="M295 258 L395 258" fill="none" stroke="#D98A2B" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="480" y="52" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#F5ECE0">AiiS Hardware Prototype Architecture</text>
+</svg>

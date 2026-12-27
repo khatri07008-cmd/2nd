@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edu-Insight | Teacher Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --ink:       #1A1F24;
+      --crimson:   #9C3838;
+      --parchment: #E3D5C4;
+      --paper:     #F2EBE1;
+      --sepia:     #2A2421;
+      --faded:     #73655A;
+      --border:    #BBA995;
+      --green:     #2b4c3b;
+      --green-bg:  #e8f2ec;
+      --red-bg:    #fdf0f0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--parchment) 0%, #D4C4AE 100%);
+      color: var(--sepia);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: var(--paper);
+      padding: 13px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid var(--border);
+      box-shadow: 0 4px 0 rgba(26,31,36,0.07);
+    }
+    .nav-left { display: flex; align-items: center; gap: 14px; }
+    .hamburger {
+      font-size: 20px; cursor: pointer; background: none;
+      border: 2px solid var(--border); color: var(--sepia);
+      padding: 5px 10px; border-radius: 5px; transition: 0.2s;
+      font-family: 'Poppins', sans-serif; line-height: 1;
+    }
+    .hamburger:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .logo {
+      font-size: 18px; font-weight: 800; color: var(--ink);
+      letter-spacing: 0.02em; text-transform: uppercase;
+    }
+    .logo span { color: var(--crimson); }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
+    .live-clock {
+      font-size: 12px; font-weight: 700; color: var(--faded);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--parchment); border: 2px solid var(--border);
+      padding: 6px 12px; border-radius: 5px;
+    }
+    .logout-btn {
+      background: transparent; color: var(--ink);
+      border: 2px solid var(--ink); padding: 7px 16px;
+      border-radius: 5px; font-family: 'Poppins', sans-serif;
+      font-weight: 700; font-size: 12px; cursor: pointer;
+      transition: 0.2s; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .logout-btn:hover { background: var(--ink); color: var(--paper); }
+
+    /* ── Layout ── */
+    .main-container { display: flex; flex: 1; position: relative; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 300px;
+      background: var(--paper);
+      border-right: 2px solid var(--border);
+      padding: 24px 18px;
+      position: absolute;
+      height: 100%;
+      left: -340px;
+      z-index: 50;
+      box-shadow: 6px 0 0 rgba(26,31,36,0.08);
+      overflow-y: auto;
+      transition: left 0.3s ease;
+    }
+    .sidebar.active { left: 0; }
+
+    .sidebar-eyebrow {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--faded); margin-bottom: 14px;
+    }
+    .search-bar {
+      width: 100%; padding: 10px 12px; margin-bottom: 14px;
+      border: 2px solid var(--border); border-radius: 5px;
+      font-family: 'Poppins', sans-serif; font-size: 13px;
+      background: var(--parchment); color: var(--sepia);
+      font-weight: 500;
+    }
+    .search-bar:focus { outline: none; border-color: var(--ink); background: var(--paper); }
+    .search-bar::placeholder { color: var(--border); }
+
+    .create-btn {
+      width: 100%; padding: 11px; background: var(--crimson);
+      color: #fff; border: 2px solid var(--crimson);
+      border-radius: 5px; cursor: pointer;
+      font-family: 'Poppins', sans-serif; font-weight: 700;
+      font-size: 12px; text-transform: uppercase;
+      letter-spacing: 0.06em; margin-bottom: 20px;
+      box-shadow: 3px 3px 0 rgba(156,56,56,0.2);
+      transition: 0.2s;
+    }
+    .create-btn:hover { background: var(--paper); color: var(--crimson); transform: translateY(-1px); }
+
+    .sidebar-divider {
+      height: 2px; background: var(--border);
+      border-radius: 99px; margin-bottom: 14px;
+    }
+
+    .quiz-item {
+      position: relative; padding: 13px 14px;
+      border-radius: 5px; margin-bottom: 8px; cursor: pointer;
+      border: 2px solid var(--border); transition: 0.18s;
+      background: var(--parchment);
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.06);
+    }
+    .quiz-item:hover, .quiz-item.active {
+      border-color: var(--ink); background: var(--paper);
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.12);
+    }
+    .quiz-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 4px; }
+    .quiz-item-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.3; }
+    .quiz-item-sub { font-size: 11px; color: var(--faded); font-weight: 500; }
+    .quiz-item-meta { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+
+    .qbadge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px;
+      font-size: 10px; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; border: 1.5px solid;
+    }
+    .qbadge-easy   { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+    .qbadge-medium { background: #fdf6e3; color: #7a5412; border-color: #c89a3a; }
+    .qbadge-hard   { background: var(--red-bg); color: var(--crimson); border-color: var(--crimson); }
+
+    .sub-count { font-size: 10px; color: var(--faded); font-weight: 600; margin-left: auto; }
+
+    .delete-btn {
+      position: absolute; top: 9px; right: 9px;
+      background: var(--paper); color: var(--crimson);
+      border: 1.5px solid var(--border); border-radius: 4px;
+      padding: 2px 8px; font-size: 10px; font-weight: 700;
+      cursor: pointer; opacity: 0; transition: 0.18s;
+      font-family: 'Poppins', sans-serif; text-transform: uppercase;
+    }
+    .quiz-item:hover .delete-btn { opacity: 1; }
+    .delete-btn:hover { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+    /* ── Content ── */
+    .content {
+      flex: 1; padding: 36px 40px;
+      transition: margin-left 0.3s ease;
+      margin-left: 0;
+    }
+    .content.shifted { margin-left: 300px; }
+
+    /* ── Welcome State ── */
+    .welcome-box {
+      text-align: center; padding: 80px 0; color: var(--faded);
+    }
+    .welcome-icon {
+      width: 72px; height: 72px; background: var(--paper);
+      border: 2px solid var(--border); border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 32px; margin-bottom: 20px;
+      box-shadow: 4px 4px 0 rgba(26,31,36,0.08);
+    }
+    .welcome-title { font-size: 22px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+    .welcome-sub { font-size: 14px; font-weight: 500; color: var(--faded); }
+
+    /* ── Dashboard ── */
+    .dash-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 26px; flex-wrap: wrap; gap: 14px;
+    }
+    .dash-title { font-size: 20px; font-weight: 800; color: var(--ink); }
+    .dash-sub { font-size: 13px; color: var(--faded); font-weight: 500; margin-top: 2px; }
+    .export-btn {
+      background: var(--parchment); color: var(--sepia);
+      border: 2px solid var(--ink); padding: 8px 16px;
+      border-radius: 5px; font-weight: 700; font-size: 12px;
+      cursor: pointer; font-family: 'Poppins', sans-serif;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      transition: 0.2s; box-shadow: 3px 3px 0 rgba(26,31,36,0.10);
+    }
+    .export-btn:hover { background: var(--ink); color: var(--paper); transform: translateY(-1px); }
+
+    /* ── Stat row ── */
+    .stat-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin-bottom: 22px;
+    }
+    .stat-tile {
+      background: var(--paper); border: 2px solid var(--border);
+      border-radius: 6px; padding: 18px 20px;
+      box-shadow: 4px 4px 0 rgba(26,31,36,0.08);
+      animation: fadeUp 0.4s ease both;
+    }
+    .stat-tile:nth-child(1) { animation-delay: 0.05s; }
+    .stat-tile:nth-child(2) { animation-delay: 0.10s; }
+    .stat-tile:nth-child(3) { animation-delay: 0.15s; }
+    .stat-tile:nth-child(4) { animation-delay: 0.20s; }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform: translateY(0); } }
+
+    .stat-tile-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--faded); margin-bottom: 8px;
+    }
+    .stat-tile-val { font-size: 30px; font-weight: 800; color: var(--ink); line-height: 1; }
+    .stat-tile-val.green { color: var(--green); }
+    .stat-tile-val.red   { color: var(--crimson); }
+
+    /* ── Cards ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 18px; margin-bottom: 22px; }
+    .card {
+      background: var(--paper); border: 2px solid var(--border);
+      border-radius: 6px; padding: 22px 24px;
+      box-shadow: 5px 5px 0 rgba(26,31,36,0.08);
+      animation: fadeUp 0.4s ease 0.25s both;
+    }
+    .card-title {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--faded);
+      border-bottom: 2px dashed var(--border);
+      padding-bottom: 10px; margin-bottom: 16px;
+    }
+    .scrollable { overflow-y: auto; max-height: 480px; }
+
+    /* ── Donut centre stat ── */
+    .donut-wrap { position: relative; margin: 0 auto 16px; }
+    .donut-center {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%,-50%); text-align: center;
+    }
+    .donut-center-val { font-size: 26px; font-weight: 800; color: var(--ink); line-height: 1; }
+    .donut-center-lbl { font-size: 11px; font-weight: 600; color: var(--faded); margin-top: 2px; }
+
+    /* ── Question analysis ── */
+    .q-block {
+      border: 2px solid var(--border); border-left: 5px solid var(--ink);
+      border-radius: 5px; background: var(--parchment);
+      padding: 14px 16px; margin-bottom: 12px;
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.06);
+      cursor: pointer; transition: 0.18s;
+    }
+    .q-block:hover { border-color: var(--ink); box-shadow: 3px 3px 0 rgba(26,31,36,0.12); }
+    .q-block.low { border-left-color: var(--crimson); }
+    .q-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .q-text { font-weight: 700; font-size: 13px; color: var(--sepia); line-height: 1.5; }
+    .q-pct {
+      font-size: 13px; font-weight: 800; flex-shrink: 0;
+      padding: 2px 10px; border-radius: 99px; border: 2px solid;
+    }
+    .q-pct.good { color: var(--green); border-color: var(--green); background: var(--green-bg); }
+    .q-pct.bad  { color: var(--crimson); border-color: var(--crimson); background: var(--red-bg); }
+    .q-answer { font-size: 11px; color: var(--green); font-weight: 700; margin-top: 6px; }
+    .prog-bar { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .prog-fill { height: 100%; border-radius: 99px; transition: width 0.6s ease; }
+
+    /* ── Accordion for per-student breakdown ── */
+    .q-detail {
+      margin-top: 12px; padding-top: 10px;
+      border-top: 2px dashed var(--border);
+      display: none;
+    }
+    .q-detail.open { display: block; }
+    .q-detail-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 0; font-size: 12px; font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-detail-row:last-child { border-bottom: none; }
+    .q-detail-row .s-name { color: var(--sepia); }
+    .q-detail-row .s-ans { font-weight: 700; }
+    .s-ans.correct { color: var(--green); }
+    .s-ans.wrong   { color: var(--crimson); text-decoration: line-through; }
+
+    /* ── Leaderboard ── */
+    .leaderboard { margin-bottom: 22px; animation: fadeUp 0.4s ease 0.35s both; }
+    .lb-controls {
+      display: flex; gap: 8px; margin-bottom: 14px; align-items: center; flex-wrap: wrap;
+    }
+    .lb-sort-btn {
+      padding: 6px 14px; border: 2px solid var(--border);
+      border-radius: 5px; background: var(--parchment);
+      font-family: 'Poppins', sans-serif; font-size: 11px;
+      font-weight: 700; cursor: pointer; color: var(--faded);
+      text-transform: uppercase; letter-spacing: 0.06em; transition: 0.18s;
+    }
+    .lb-sort-btn.active, .lb-sort-btn:hover {
+      background: var(--ink); color: var(--paper); border-color: var(--ink);
+    }
+    .lb-table-wrap { overflow-x: auto; }
+    table {
+      width: 100%; border-collapse: collapse;
+      background: var(--paper); border: 2px solid var(--border);
+      border-radius: 6px; overflow: hidden;
+    }
+    thead tr { background: var(--ink); }
+    thead th {
+      padding: 12px 16px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--paper); text-align: left;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--parchment); }
+    tbody td { padding: 11px 16px; font-size: 13px; font-weight: 500; }
+    .rank-badge {
+      display: inline-flex; width: 26px; height: 26px;
+      border-radius: 50%; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 800; border: 2px solid var(--border);
+    }
+    .rank-1 { background: #fde68a; color: #78590a; border-color: #ca9b17; }
+    .rank-2 { background: #e5e7eb; color: #4b5563; border-color: #9ca3af; }
+    .rank-3 { background: #fed7aa; color: #7c3b11; border-color: #c05621; }
+    .pct-pill {
+      display: inline-block; padding: 2px 10px; border-radius: 99px;
+      font-size: 11px; font-weight: 700; border: 2px solid;
+    }
+    .pct-pass { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+    .pct-fail { background: var(--red-bg); color: var(--crimson); border-color: var(--crimson); }
+
+    /* ── Toast ── */
+    #toast-box {
+      position: fixed; bottom: 28px; left: 50%;
+      transform: translateX(-50%); z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      background: var(--ink); color: var(--paper);
+      padding: 11px 22px; border-radius: 5px;
+      font-size: 13px; font-weight: 700;
+      box-shadow: 4px 4px 0 rgba(26,31,36,0.18);
+      border: 2px solid var(--border);
+      animation: toastIn 0.28s ease forwards;
+      font-family: 'Poppins', sans-serif; letter-spacing: 0.04em;
+    }
+    .toast.err { background: var(--crimson); border-color: var(--crimson); }
+    @keyframes toastIn { from { opacity:0; transform: translateY(14px); } to { opacity:1; transform: translateY(0); } }
+
+    /* ── FAB ── */
+    .fab {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--ink); color: var(--paper);
+      border: 2px solid var(--ink); padding: 13px 22px;
+      border-radius: 28px; font-size: 13px; font-weight: 700;
+      cursor: pointer; box-shadow: 4px 4px 0 rgba(26,31,36,0.18);
+      z-index: 200; transition: 0.25s;
+      font-family: 'Poppins', sans-serif; text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .fab:hover { background: var(--paper); color: var(--ink); transform: translateY(-2px); }
+    .fab.hidden { transform: scale(0); opacity: 0; pointer-events: none; }
+
+    /* ── AI Panel ── */
+    .ai-panel {
+      position: fixed; top: 0; right: -370px; width: 360px;
+      height: 100vh; background: var(--paper);
+      border-left: 2px solid var(--border);
+      box-shadow: -5px 0 0 rgba(26,31,36,0.08);
+      transition: right 0.32s ease; z-index: 150;
+      padding: 24px 22px; display: flex;
+      flex-direction: column; box-sizing: border-box;
+    }
+    .ai-panel.active { right: 0; }
+
+    .ai-panel-head {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 16px;
+    }
+    .ai-panel-title { font-size: 16px; font-weight: 800; color: var(--ink); }
+    .ai-panel-title span {
+      display: inline-block; width: 8px; height: 8px;
+      border-radius: 50%; background: var(--green);
+      margin-right: 8px; vertical-align: middle;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+    .ai-head-actions { display: flex; gap: 6px; align-items: center; }
+    .ai-clear-btn, .ai-close-btn {
+      background: var(--parchment); border: 2px solid var(--border);
+      color: var(--faded); font-size: 11px; padding: 5px 10px;
+      border-radius: 4px; cursor: pointer; font-family: 'Poppins', sans-serif;
+      font-weight: 700; transition: 0.18s; text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .ai-clear-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .ai-close-btn:hover { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+    .ai-suggestions { margin-bottom: 14px; }
+    .ai-sug-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--faded); margin-bottom: 7px;
+    }
+    .sug-btn {
+      display: block; width: 100%; text-align: left;
+      padding: 8px 12px; margin-bottom: 6px;
+      background: var(--parchment); border: 2px solid var(--border);
+      cursor: pointer; color: var(--sepia); font-size: 12px;
+      font-weight: 600; transition: 0.18s; border-radius: 4px;
+      font-family: 'Poppins', sans-serif;
+    }
+    .sug-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    .ai-chat {
+      flex: 1; overflow-y: auto; display: flex;
+      flex-direction: column; gap: 10px; margin-bottom: 14px; padding: 2px 0;
+    }
+    .user-msg {
+      align-self: flex-end; background: var(--ink); color: var(--paper);
+      padding: 10px 14px; border-radius: 10px 10px 2px 10px;
+      max-width: 85%; font-size: 13px; line-height: 1.45;
+      border: 2px solid var(--ink); font-weight: 500;
+    }
+    .ai-msg {
+      align-self: flex-start; background: var(--parchment); color: var(--sepia);
+      padding: 10px 14px; border-radius: 10px 10px 10px 2px;
+      max-width: 85%; font-size: 13px; border: 2px solid var(--border);
+      line-height: 1.55; font-weight: 500;
+    }
+    .ai-typing {
+      display: flex; gap: 5px; padding: 12px 16px;
+      align-self: flex-start; background: var(--parchment);
+      border: 2px solid var(--border); border-radius: 10px 10px 10px 2px;
+    }
+    .typing-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--border); animation: typeBounce 1.2s ease-in-out infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typeBounce { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-6px); background: var(--faded); } }
+
+    .ai-input-row { display: flex; gap: 8px; }
+    .ai-input-row input {
+      flex: 1; padding: 11px 13px; border: 2px solid var(--border);
+      border-radius: 5px; font-family: 'Poppins', sans-serif;
+      font-size: 13px; background: var(--parchment); color: var(--sepia);
+      font-weight: 500; transition: 0.18s;
+    }
+    .ai-input-row input:focus { border-color: var(--ink); outline: none; background: var(--paper); }
+    .ai-input-row input::placeholder { color: var(--border); }
+    .ai-input-row input:disabled { opacity: 0.5; cursor: not-allowed; }
+    .ai-send-btn {
+      background: var(--ink); color: var(--paper);
+      border: 2px solid var(--ink); padding: 11px 16px;
+      border-radius: 5px; cursor: pointer; font-weight: 700;
+      font-family: 'Poppins', sans-serif; transition: 0.18s;
+      font-size: 13px;
+    }
+    .ai-send-btn:hover { background: var(--paper); color: var(--ink); }
+    .ai-send-btn:disabled { background: var(--border); border-color: var(--border); color: var(--faded); cursor: not-allowed; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--paper); border-top: 2px solid var(--border);
+      padding: 16px 28px; text-align: center;
+      color: var(--faded); font-size: 12px; font-weight: 500;
+    }
+    .footer-link {
+      color: var(--crimson); text-decoration: none;
+      font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; font-size: 11px;
+    }
+    .footer-link:hover { text-decoration: underline; }
+
+    /* ── Overlay ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(26,31,36,0.35); z-index: 40;
+    }
+    .overlay.active { display: block; }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .stat-strip { grid-template-columns: 1fr 1fr; }
+      .content.shifted { margin-left: 0; }
+      .content { padding: 24px 20px; }
+    }
+    @media (max-width: 480px) {
+      .ai-panel { width: 100%; right: -100%; }
+      .stat-strip { grid-template-columns: 1fr 1fr; }
+      .live-clock { display: none; }
+    }
+
+    @media print {
+      .navbar, .sidebar, .fab, .ai-panel, footer, .lb-controls { display: none !important; }
+      body { background: white; }
+      .content { margin: 0 !important; padding: 20px !important; }
+    }
+  </style>
+</head>
+<body onload="init()">
+
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-left">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="logo">Edu<span>-</span>Insight <span style="font-size:13px;color:var(--faded);font-weight:600;margin-left:4px;">Archives</span></div>
+    </div>
+    <div class="nav-right">
+      <div class="live-clock" id="live-clock">--:--:--</div>
+      <button class="logout-btn" onclick="window.location.href='index.html'">Log Out</button>
+    </div>
+  </nav>
+
+  <div class="main-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <p class="sidebar-eyebrow">Document Archives</p>
+      <input type="text" class="search-bar" id="quiz-search" placeholder="Search subject or ID…" oninput="filterQuizzes()">
+      <button class="create-btn" onclick="window.location.href='generate_test.html'">+ Draft New Document</button>
+      <div class="sidebar-divider"></div>
+      <div id="quiz-list">
+        <p style="font-size:12px;color:var(--faded);text-align:center;font-weight:500;">Checking archives…</p>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <main class="content" id="content">
+
+      <!-- Welcome -->
+      <div id="welcome-state" class="welcome-box">
+        <div class="welcome-icon">📚</div>
+        <div class="welcome-title">The Analytics Hub</div>
+        <p class="welcome-sub" id="welcome-sub">Loading your dashboard…</p>
+      </div>
+
+      <!-- Dashboard (hidden until quiz selected) -->
+      <div id="dashboard" style="display:none;">
+
+        <div class="dash-header">
+          <div>
+            <div class="dash-title" id="dash-title">Quiz Details</div>
+            <div class="dash-sub" id="dash-sub"></div>
+          </div>
+          <button class="export-btn" onclick="exportCSV()">↓ Export CSV</button>
+        </div>
+
+        <!-- 4 stat tiles -->
+        <div class="stat-strip" id="stat-strip"></div>
+
+        <!-- Chart + Item analysis -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Class Overview</div>
+            <div class="donut-wrap" style="width:160px;height:160px;">
+              <canvas id="score-chart" width="160" height="160"></canvas>
+              <div class="donut-center">
+                <div class="donut-center-val" id="donut-avg">—</div>
+                <div class="donut-center-lbl">avg score</div>
+              </div>
+            </div>
+            <div id="donut-legend" style="margin-top:12px;font-size:12px;"></div>
+          </div>
+          <div class="card scrollable">
+            <div class="card-title">Item Analysis <span style="font-size:10px;color:var(--faded);font-weight:500;text-transform:none;letter-spacing:0;">(click any question to expand student breakdown)</span></div>
+            <div id="question-stats"></div>
+          </div>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="leaderboard card" id="leaderboard-card">
+          <div class="card-title">Student Leaderboard</div>
+          <div class="lb-controls">
+            <span style="font-size:11px;font-weight:700;color:var(--faded);text-transform:uppercase;letter-spacing:0.08em;">Sort by:</span>
+            <button class="lb-sort-btn active" id="sort-score" onclick="sortTable('score')">Score ↓</button>
+            <button class="lb-sort-btn" id="sort-name" onclick="sortTable('name')">Name A-Z</button>
+            <button class="lb-sort-btn" id="sort-pct" onclick="sortTable('pct')">Percentage</button>
+          </div>
+          <div class="lb-table-wrap">
+            <table id="lb-table">
+              <thead>
+                <tr>
+                  <th style="width:48px;">Rank</th>
+                  <th>Student Name</th>
+                  <th>Score</th>
+                  <th>Percentage</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="lb-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="fab" onclick="toggleAI()">✦ AI Assistant</button>
+
+  <!-- AI Panel -->
+  <div class="ai-panel" id="ai-panel">
+    <div class="ai-panel-head">
+      <div class="ai-panel-title"><span></span>Archivist AI</div>
+      <div class="ai-head-actions">
+        <button class="ai-clear-btn" onclick="clearChat()">Clear</button>
+        <button class="ai-close-btn" onclick="toggleAI()">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="ai-suggestions" id="ai-suggestions" style="display:none;">
+      <div class="ai-sug-label">Suggested Inquiries</div>
+      <button class="sug-btn" onclick="setPrompt('Who got the highest score?')">Who achieved the highest score?</button>
+      <button class="sug-btn" onclick="setPrompt('Which students are struggling and need help?')">Identify struggling students.</button>
+      <button class="sug-btn" onclick="setPrompt('What topic should I review in the next class?')">Recommend topics for review.</button>
+    </div>
+
+    <div class="ai-chat" id="ai-chat">
+      <div class="ai-msg">👋 <b>Archivist:</b> Select a document from the archives, then I can analyse the results for you.</div>
+    </div>
+
+    <div class="ai-input-row">
+      <input type="text" id="ai-input" placeholder="Inquire about the data…" disabled onkeydown="if(event.key==='Enter')askAI()">
+      <button class="ai-send-btn" id="ai-btn" onclick="askAI()" disabled>Ask</button>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+
+  <footer>
+    © 2026 Edu-Insight Learning Management System &nbsp;·&nbsp;
+    <a class="footer-link" href="mailto:yourname@example.com">Contact Administrator</a>
+  </footer>
+
+  <script>
+    /* ─── State ─── */
+    let allQuizzes = [], currentQuiz = null, currentResults = null;
+    let chartInst = null, sortDir = { score: -1, name: 1, pct: -1 };
+
+    /* ─── Clock ─── */
+    (function clock() {
+      const el = document.getElementById('live-clock');
+      setInterval(() => {
+        el.textContent = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      }, 1000);
+    })();
+
+    /* ─── Toast ─── */
+    function toast(msg, err = false) {
+      const box = document.getElementById('toast-box');
+      const t = document.createElement('div');
+      t.className = 'toast' + (err ? ' err' : '');
+      t.textContent = msg;
+      box.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0'; t.style.transform = 'translateY(14px)';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    }
+
+    /* ─── Init ─── */
+    async function init() {
+      try {
+        const res = await fetch('https://edu-insight-backend-2-1.onrender.com/quizzes');
+        const data = await res.json();
+        allQuizzes = data.history;
+        document.getElementById('welcome-sub').textContent =
+          allQuizzes.length === 0
+            ? 'The archives are empty. Click ☰ → Draft New Document to begin.'
+            : 'Open ☰ to select a sealed document and view class analytics.';
+        renderSidebar(allQuizzes);
+      } catch (e) {
+        document.getElementById('quiz-list').innerHTML =
+          '<p style="font-size:12px;color:var(--crimson);text-align:center;font-weight:600;">Connection error — check server.</p>';
+        document.getElementById('welcome-sub').textContent = 'Unable to reach the secure archive server.';
+      }
+    }
+
+    function renderSidebar(quizzes) {
+      const list = document.getElementById('quiz-list');
+      list.innerHTML = '';
+      if (!quizzes.length) {
+        list.innerHTML = '<p style="font-size:12px;color:var(--faded);text-align:center;font-weight:500;">No records found.</p>';
+        return;
+      }
+      quizzes.forEach(q => {
+        const diff = (q.difficulty || 'medium').toLowerCase();
+        const bc = diff === 'easy' ? 'qbadge-easy' : diff === 'hard' ? 'qbadge-hard' : 'qbadge-medium';
+        const subs = q.submissions ?? '—';
+        
+        // FIXED: Added single quotes around '${q.id}' in onclick and deleteQuiz!
+        list.innerHTML += `
+          <div class="quiz-item" id="qi-${q.id}" onclick="loadQuiz('${q.id}')">
+            <div class="quiz-item-top">
+              <div class="quiz-item-title">ID ${q.id} — ${q.subject}</div>
+            </div>
+            <div class="quiz-item-sub">Grade ${q.grade} · ${q.topic}</div>
+            <div class="quiz-item-meta">
+              <span class="qbadge ${bc}">${q.difficulty || 'medium'}</span>
+              <span class="sub-count">${subs} submissions</span>
+            </div>
+            <button class="delete-btn" onclick="deleteQuiz(event, '${q.id}')">Delete</button>
+          </div>`;
+      });
+    }
+
+    function filterQuizzes() {
+      const q = document.getElementById('quiz-search').value.toLowerCase();
+      renderSidebar(allQuizzes.filter(x =>
+        x.subject.toLowerCase().includes(q) ||
+        x.topic.toLowerCase().includes(q) ||
+        x.id.toString().includes(q)
+      ));
+    }
+
+    /* ─── Sidebar toggle ─── */
+    function toggleSidebar() {
+      const s = document.getElementById('sidebar');
+      const o = document.getElementById('overlay');
+      const c = document.getElementById('content');
+      s.classList.toggle('active');
+      o.classList.toggle('active');
+      if (window.innerWidth > 860) c.classList.toggle('shifted');
+    }
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('active');
+      document.getElementById('overlay').classList.remove('active');
+      document.getElementById('content').classList.remove('shifted');
+    }
+
+    /* ─── Load quiz ─── */
+    async function loadQuiz(id) {
+      toast('Retrieving secure document…');
+      document.getElementById('welcome-state').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      document.querySelectorAll('.quiz-item').forEach(el => el.classList.remove('active'));
+      const qi = document.getElementById(`qi-${id}`);
+      if (qi) qi.classList.add('active');
+      if (window.innerWidth <= 860) closeSidebar();
+
+      document.getElementById('ai-input').disabled = false;
+      document.getElementById('ai-btn').disabled = false;
+      document.getElementById('ai-suggestions').style.display = 'block';
+
+      try {
+        const res = await fetch(`https://edu-insight-backend-2-1.onrender.com/quiz-results/${id}`);
+        const data = await res.json();
+        if (!data.quiz) { toast('Document data missing or corrupted.', true); return; }
+        currentQuiz = data.quiz;
+        currentResults = data.results;
+
+        document.getElementById('dash-title').textContent = `${data.quiz.subject} — ${data.quiz.topic}`;
+        document.getElementById('dash-sub').textContent = `Grade ${data.quiz.grade} · ${data.quiz.difficulty} · Document #${id}`;
+
+        buildDashboard(data.quiz, data.results);
+
+        document.getElementById('ai-chat').innerHTML =
+          `<div class="ai-msg"><b>Archivist:</b> Data for <b>Document #${id}</b> extracted. What would you like to know?</div>`;
+      } catch (e) {
+        toast('Connection failed. Check server status.', true);
+      }
+    }
+
+function buildDashboard(quiz, results) {
+      /* stat strip */
+      const strip = document.getElementById('stat-strip');
+      if (!results || results.length === 0) {
+        strip.innerHTML = `<div class="stat-tile" style="grid-column:1/-1;text-align:center;color:var(--faded);font-weight:600;font-size:14px;">No student submissions yet.</div>`;
+        document.getElementById('question-stats').innerHTML = '';
+        document.getElementById('lb-body').innerHTML = '';
+        if (chartInst) { chartInst.destroy(); chartInst = null; }
+        document.getElementById('donut-avg').textContent = '—';
+        return;
+      }
+
+      const total = results[0].total_questions;
+      const scores = results.map(r => r.score);
+      const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+      const avgPct = Math.round((avg / total) * 100);
+      const highest = Math.max(...scores);
+      const lowest = Math.min(...scores);
+      const passed = results.filter(r => (r.score / r.total_questions) >= 0.5).length;
+
+      strip.innerHTML = `
+        <div class="stat-tile"><div class="stat-tile-label">Submissions</div><div class="stat-tile-val">${results.length}</div></div>
+        <div class="stat-tile"><div class="stat-tile-label">Average Score</div><div class="stat-tile-val">${avgPct}%</div></div>
+        <div class="stat-tile"><div class="stat-tile-label">Highest Score</div><div class="stat-tile-val green">${highest}/${total}</div></div>
+        <div class="stat-tile"><div class="stat-tile-label">Lowest Score</div><div class="stat-tile-val red">${lowest}/${total}</div></div>`;
+
+      /* donut chart */
+      document.getElementById('donut-avg').textContent = avgPct + '%';
+      const ctx = document.getElementById('score-chart').getContext('2d');
+      if (chartInst) chartInst.destroy();
+      chartInst = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Proficient', 'Needs Review'],
+          datasets: [{ data: [passed, results.length - passed], backgroundColor: ['#2b4c3b', '#9C3838'], borderWidth: 3, borderColor: '#F2EBE1' }]
+        },
+        options: {
+          responsive: false, cutout: '72%',
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} students` } }
+          }
+        }
+      });
+
+      /* donut chart legend */
+      const failed = results.length - passed;
+      document.getElementById('donut-legend').innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;">
+            <span style="width:12px;height:12px;border-radius:2px;background:#2b4c3b;display:inline-block;"></span>
+            Proficient — ${passed} students
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;">
+            <span style="width:12px;height:12px;border-radius:2px;background:#9C3838;display:inline-block;"></span>
+            Needs Review — ${failed} students
+          </div>
+        </div>`;
+
+      /* item analysis */
+      const qStats = document.getElementById('question-stats');
+      qStats.innerHTML = '';
+      quiz.quiz_data.questions.forEach((q, i) => {
+        let correct = 0;
+        const rows = results.map(r => {
+          const ans = r.student_answers?.[`q_${i}`];
+          const ok = ans === q.answer;
+          if (ok) correct++;
+          return { name: r.student_name, ans: ans || '(skipped)', ok };
+        });
+        const pct = Math.round((correct / results.length) * 100);
+        const isLow = pct < 60;
+        const fillColor = isLow ? 'var(--crimson)' : 'var(--green)';
+        const pctClass = isLow ? 'bad' : 'good';
+
+        const detailRows = rows.map(r =>
+          `<div class="q-detail-row">
+            <span class="s-name">${escH(r.name)}</span>
+            <span class="s-ans ${r.ok ? 'correct' : 'wrong'}">${escH(r.ans)}</span>
+          </div>`).join('');
+
+        const block = document.createElement('div');
+        block.className = 'q-block' + (isLow ? ' low' : '');
+        block.innerHTML = `
+          <div class="q-top">
+            <div class="q-text">Q${i + 1}: ${escH(q.question)}</div>
+            <span class="q-pct ${pctClass}">${pct}%</span>
+          </div>
+          <div class="q-answer">✓ ${escH(q.answer)}</div>
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${fillColor};"></div></div>
+          <div class="q-detail" id="qd-${i}">${detailRows}</div>`;
+
+        block.onclick = () => {
+          const det = document.getElementById(`qd-${i}`);
+          det.classList.toggle('open');
+        };
+        qStats.appendChild(block);
+      });
+
+      /* leaderboard */
+      renderTable(results, 'score');
+    }
+
+    function renderTable(results, key) {
+      const tbody = document.getElementById('lb-body');
+      const sorted = [...results].sort((a, b) => {
+        if (key === 'name') return sortDir.name * a.student_name.localeCompare(b.student_name);
+        if (key === 'pct')  return sortDir.pct * ((b.score / b.total_questions) - (a.score / a.total_questions));
+        return sortDir.score * (b.score - a.score);
+      });
+
+      tbody.innerHTML = sorted.map((r, i) => {
+        const pct = Math.round((r.score / r.total_questions) * 100);
+        const pass = pct >= 50;
+        const rankClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankClass}">${i + 1}</span></td>
+            <td style="font-weight:600;">${escH(r.student_name)}</td>
+            <td>${r.score} / ${r.total_questions}</td>
+            <td><span class="pct-pill ${pass ? 'pct-pass' : 'pct-fail'}">${pct}%</span></td>
+            <td style="font-size:12px;font-weight:700;color:${pass ? 'var(--green)' : 'var(--crimson)'};">${pass ? 'Proficient' : 'Needs Review'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function sortTable(key) {
+      document.querySelectorAll('.lb-sort-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('sort-' + key).classList.add('active');
+      sortDir[key] *= -1;
+      if (currentResults) renderTable(currentResults, key);
+    }
+
+    /* ─── Export CSV ─── */
+    function exportCSV() {
+      if (!currentQuiz || !currentResults?.length) { toast('No records to export.', true); return; }
+      let csv = 'Student Name,Score,Total,Percentage\n';
+      currentResults.forEach(r => {
+        const pct = Math.round((r.score / r.total_questions) * 100);
+        csv += `"${r.student_name}",${r.score},${r.total_questions},${pct}%\n`;
+      });
+      const a = document.createElement('a');
+      a.href = 'data:text/csv;charset=utf-8,' + encodeURI(csv);
+      a.download = `EduInsight_Doc_${currentQuiz.id}_Results.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('CSV export ready.');
+    }
+
+    /* ─── Delete ─── */
+    async function deleteQuiz(e, id) {
+      e.stopPropagation();
+      if (!confirm(`Authorise deletion of Document #${id}? All student records will be permanently purged.`)) return;
+      try {
+        const res = await fetch(`https://edu-insight-backend-2-1.onrender.com/delete-quiz/${id}`, { method: 'DELETE' });
+        if (res.ok) { toast('Document purged successfully.'); setTimeout(() => location.reload(), 1500); }
+        else toast('Purge failed. Archive may be locked.', true);
+      } catch { toast('Server connection error.', true); }
+    }
+
+    /* ─── AI Panel ─── */
+    function toggleAI() {
+      const panel = document.getElementById('ai-panel');
+      const fab   = document.getElementById('fab');
+      panel.classList.toggle('active');
+      fab.classList.toggle('hidden', panel.classList.contains('active'));
+    }
+
+    function setPrompt(text) {
+      document.getElementById('ai-input').value = text;
+      askAI();
+    }
+
+    async function askAI() {
+      const input = document.getElementById('ai-input');
+      const chat  = document.getElementById('ai-chat');
+      const q     = input.value.trim();
+      if (!q || !currentQuiz) return;
+
+      const userBubble = document.createElement('div');
+      userBubble.className = 'user-msg'; userBubble.textContent = q;
+      chat.appendChild(userBubble);
+      input.value = '';
+      chat.scrollTop = chat.scrollHeight;
+
+      const btn = document.getElementById('ai-btn');
+      btn.disabled = true; btn.textContent = '…';
+
+      const typingEl = document.createElement('div');
+      typingEl.className = 'ai-typing';
+      typingEl.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+      chat.appendChild(typingEl);
+      chat.scrollTop = chat.scrollHeight;
+
+      try {
+        const res = await fetch('https://edu-insight-backend-2-1.onrender.com/analyze-results', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ quiz_id: currentQuiz.id, question: q })
+        });
+        const data = await res.json();
+        typingEl.remove();
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'ai-msg';
+        aiBubble.innerHTML = `<b>Archivist:</b> ${res.ok ? data.ai_analysis : (data.detail || 'AI is processing — please retry.')}`;
+        chat.appendChild(aiBubble);
+      } catch {
+        typingEl.remove();
+        const errBubble = document.createElement('div');
+        errBubble.className = 'ai-msg';
+        errBubble.style.borderColor = 'var(--crimson)';
+        errBubble.style.color = 'var(--crimson)';
+        errBubble.textContent = 'Connection severed. Is the server running?';
+        chat.appendChild(errBubble);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Ask';
+        chat.scrollTop = chat.scrollHeight;
+      }
+    }
+
+    function clearChat() {
+      document.getElementById('ai-chat').innerHTML =
+        `<div class="ai-msg">${currentQuiz
+          ? `<b>Archivist:</b> Logs cleared. Data for Document #${currentQuiz.id} remains active.`
+          : '👋 <b>Archivist:</b> Please select a document from the archives!'
+        }</div>`;
+    }
+
+    function escH(s) {
+      const d = document.createElement('div');
+      d.appendChild(document.createTextNode(String(s)));
+      return d.innerHTML;
+    }
+  </script>
+</body>
+</html>

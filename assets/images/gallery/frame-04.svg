@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#281911"/>
+      <stop offset="100%" stop-color="#120B07"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <path d="M260 560 L260 280 C260 165 540 165 540 280 L540 560" fill="none" stroke="#D98A2B" stroke-width="1.5"/><path d="M310 560 L310 300 C310 215 490 215 490 300 L490 560" fill="none" stroke="#B87A4B" stroke-width="1"/>
+  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#4A3224" stroke-width="0.8"/>
+  <text x="46" y="60" font-family="monospace" font-size="12" letter-spacing="3" fill="#B87A4B">50mm · f/2.0 · 1/250s</text>
+  <text x="46" y="556" font-family="Georgia, serif" font-size="22" fill="#F5ECE0" opacity="0.72">Sacred Entry</text>
+</svg>

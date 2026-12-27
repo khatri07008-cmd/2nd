@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#2D1D14"/>
+      <stop offset="65%" stop-color="#19100B"/>
+      <stop offset="100%" stop-color="#120B07"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D98A2B" stop-opacity="0.7"/>
+      <stop offset="50%" stop-color="#B87A4B" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#4A3224" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <circle cx="300" cy="300" r="245" fill="none" stroke="url(#rim)" stroke-width="1"/>
+  <circle cx="300" cy="300" r="190" fill="none" stroke="#4A3224" stroke-width="1" stroke-dasharray="4 6"/>
+  <line x1="300" y1="36" x2="300" y2="96" stroke="#B87A4B" stroke-width="1"/>
+  <line x1="300" y1="504" x2="300" y2="564" stroke="#B87A4B" stroke-width="1"/>
+  <line x1="36" y1="300" x2="96" y2="300" stroke="#B87A4B" stroke-width="1"/>
+  <line x1="504" y1="300" x2="564" y2="300" stroke="#B87A4B" stroke-width="1"/>
+  <!-- Subtle silhouette arc + monogram -->
+  <path d="M180 540 C195 415 245 365 300 365 C355 365 405 415 420 540" fill="none" stroke="#4A3224" stroke-width="1.2"/>
+  <circle cx="300" cy="245" r="76" fill="none" stroke="#4A3224" stroke-width="1.2"/>
+  <text x="300" y="318" text-anchor="middle" font-family="Georgia, serif" font-size="112" letter-spacing="10" fill="#F5ECE0" opacity="0.9">SK</text>
+  <text x="300" y="370" text-anchor="middle" font-family="monospace" font-size="13" letter-spacing="4" fill="#B87A4B">PORTRAIT · VARANASI</text>
+  <text x="300" y="492" text-anchor="middle" font-family="monospace" font-size="11" letter-spacing="3" fill="#C4B39E" opacity="0.65">REPLACE WITH ./assets/images/portrait.jpg</text>
+</svg>

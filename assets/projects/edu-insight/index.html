@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edu-Insight | Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:       #1A1F24;
+      --crimson:   #9C3838;
+      --parchment: #E3D5C4;
+      --paper:     #F2EBE1;
+      --sepia:     #2A2421;
+      --faded:     #73655A;
+      --border:    #BBA995;
+      --green:     #2b4c3b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--parchment) 0%, #D4C4AE 100%);
+      color: var(--sepia);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Decorative background marks ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -80px; right: -80px;
+      width: 320px; height: 320px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px; left: -100px;
+      width: 400px; height: 400px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      opacity: 0.25;
+      pointer-events: none;
+    }
+    .bg-mark {
+      position: fixed;
+      top: 40px; left: 40px;
+      width: 60px; height: 60px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      opacity: 0.2;
+      transform: rotate(18deg);
+      pointer-events: none;
+    }
+    .bg-mark-2 {
+      position: fixed;
+      bottom: 60px; right: 60px;
+      width: 40px; height: 40px;
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      opacity: 0.18;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--paper);
+      width: 100%;
+      max-width: 440px;
+      border: 2px solid var(--ink);
+      border-top: 8px solid var(--ink);
+      border-radius: 8px;
+      padding: 40px 38px 36px;
+      box-shadow: 8px 8px 0 rgba(26,31,36,0.14);
+      position: relative;
+      animation: riseIn 0.45s cubic-bezier(.22,.68,0,1.2) both;
+    }
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* ── Wax seal accent ── */
+    .wax-seal {
+      position: absolute;
+      top: -22px; right: 32px;
+      width: 44px; height: 44px;
+      background: var(--crimson);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.2);
+    }
+    .wax-seal svg { width: 20px; height: 20px; fill: var(--paper); }
+
+    /* ── Brand ── */
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    .logo-mark {
+      width: 42px; height: 42px;
+      background: var(--ink);
+      color: var(--paper);
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.2);
+    }
+    .logo-name {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .brand-tagline {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--faded);
+      margin-bottom: 28px;
+    }
+
+    /* ── Stamp divider ── */
+    .stamp-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 26px;
+    }
+    .stamp-divider::before,
+    .stamp-divider::after {
+      content: ''; flex: 1; height: 2px;
+      background: repeating-linear-gradient(
+        90deg, var(--border) 0px, var(--border) 6px, transparent 6px, transparent 10px
+      );
+    }
+    .stamp-divider span {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--faded); white-space: nowrap;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      background: var(--parchment);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 5px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .tab-slider {
+      position: absolute;
+      top: 5px; left: 5px;
+      width: calc(50% - 5px);
+      height: calc(100% - 10px);
+      background: var(--ink);
+      border-radius: 4px;
+      transition: left 0.28s cubic-bezier(.4,0,.2,1);
+      z-index: 1;
+      box-shadow: 2px 2px 0 rgba(26,31,36,0.18);
+    }
+    .tab {
+      flex: 1; padding: 11px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--faded);
+      z-index: 2;
+      position: relative;
+      transition: color 0.22s;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .tab.active { color: var(--paper); }
+
+    /* ── Role description badge ── */
+    .role-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--parchment);
+      border: 2px solid var(--border);
+      border-radius: 5px;
+      padding: 12px 14px;
+      margin-bottom: 22px;
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.07);
+    }
+    .role-badge-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .role-badge-text { font-size: 13px; font-weight: 500; color: var(--faded); line-height: 1.45; }
+    .role-badge-text strong { display: block; font-size: 12px; font-weight: 700; color: var(--ink); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 1px; }
+
+    /* ── Inputs ── */
+    .field { margin-bottom: 18px; text-align: left; }
+    .field-label {
+      display: block;
+      font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--faded); margin-bottom: 7px;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap svg {
+      position: absolute;
+      left: 13px; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; stroke: var(--border);
+      pointer-events: none; transition: stroke 0.18s;
+    }
+    .input-wrap input {
+      width: 100%; padding: 13px 14px 13px 38px;
+      border: 2px solid var(--border); border-radius: 5px;
+      font-family: 'Poppins', sans-serif; font-size: 14px;
+      color: var(--sepia); background: var(--parchment);
+      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+      font-weight: 500;
+    }
+    .input-wrap input:focus {
+      outline: none;
+      border-color: var(--ink);
+      background: var(--paper);
+      box-shadow: inset 0 0 0 1px var(--ink);
+    }
+    .input-wrap input:focus + svg,
+    .input-wrap input:focus ~ svg { stroke: var(--ink); }
+    .input-wrap input::placeholder { color: var(--border); font-weight: 400; }
+
+    /* ── Password toggle ── */
+    .pw-toggle {
+      position: absolute; right: 12px; top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer; background: none; border: none;
+      color: var(--faded); font-size: 13px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600; padding: 2px 4px;
+      transition: color 0.15s;
+    }
+    .pw-toggle:hover { color: var(--ink); }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%; padding: 14px;
+      background: var(--ink); color: var(--paper);
+      border: 2px solid var(--ink); border-radius: 5px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: all 0.22s;
+      font-family: 'Poppins', sans-serif;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      box-shadow: 4px 4px 0 rgba(26,31,36,0.16);
+      margin-top: 6px;
+    }
+    .btn:hover { background: var(--paper); color: var(--ink); transform: translateY(-2px); box-shadow: 4px 6px 0 rgba(26,31,36,0.16); }
+    .btn:disabled { background: var(--border); border-color: var(--border); color: var(--faded); cursor: not-allowed; box-shadow: none; transform: none; }
+    .btn-crimson {
+      background: var(--crimson); border-color: var(--crimson); color: #fff;
+      box-shadow: 4px 4px 0 rgba(156,56,56,0.22);
+    }
+    .btn-crimson:hover { background: var(--paper); color: var(--crimson); }
+
+    /* ── Error message ── */
+    .error-msg {
+      display: none;
+      background: #fdf0f0;
+      border: 2px solid var(--crimson);
+      border-left: 5px solid var(--crimson);
+      border-radius: 5px;
+      padding: 10px 14px;
+      font-size: 12px; font-weight: 600;
+      color: var(--crimson); margin-top: 14px;
+      box-shadow: 3px 3px 0 rgba(156,56,56,0.12);
+    }
+
+    /* ── Footer note ── */
+    .card-footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--faded);
+      font-weight: 500;
+      border-top: 2px dashed var(--border);
+      padding-top: 16px;
+    }
+    .card-footer a { color: var(--crimson); font-weight: 700; text-decoration: none; }
+    .card-footer a:hover { text-decoration: underline; }
+
+    /* ── Page footer ── */
+    .page-footer {
+      margin-top: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--faded);
+      opacity: 0.7;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 28px 20px 24px; }
+    }
+  </style>
+</head>
+<body onload="setRole('student')">
+
+  <!-- Decorative bg marks -->
+  <div class="bg-mark"></div>
+  <div class="bg-mark-2"></div>
+
+  <div class="card">
+
+    <!-- Wax seal -->
+    <div class="wax-seal">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/>
+      </svg>
+    </div>
+
+    <!-- Brand -->
+    <div class="brand">
+      <div class="logo-mark">EI</div>
+      <div class="logo-name">Edu-Insight</div>
+    </div>
+    <div class="brand-tagline">Official Learning Management System</div>
+
+    <!-- Dashed stamp divider -->
+    <div class="stamp-divider"><span>Select Your Role</span></div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <div class="tab-slider" id="slider"></div>
+      <div class="tab active" id="tab-student" onclick="setRole('student')">Student</div>
+      <div class="tab" id="tab-teacher" onclick="setRole('teacher')">Teacher</div>
+    </div>
+
+    <!-- Student form (UPGRADED WITH DIRECT ALPHANUMERIC JOIN CODE & NAME INPUTS) -->
+    <div id="student-form">
+      <div class="role-badge">
+        <div class="role-badge-icon">📜</div>
+        <div class="role-badge-text">
+          <strong>Student Portal</strong>
+          Enter your 6-character Join Code and full name to access your assessment.
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Assessment Join Code</label>
+        <div class="input-wrap">
+          <input type="text" id="s-quiz-id" placeholder="e.g. M7K2P9" maxlength="6" style="text-transform: uppercase;" required
+            onkeydown="if(event.key==='Enter')goStudent()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Student Name</label>
+        <div class="input-wrap">
+          <input type="text" id="s-name" placeholder="Enter your full name" required
+            onkeydown="if(event.key==='Enter')goStudent()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+      </div>
+
+      <button class="btn btn-crimson" id="student-btn" onclick="goStudent()">Enter Assessment →</button>
+      <div class="error-msg" id="s-error-msg"></div>
+    </div>
+
+    <!-- Teacher form -->
+    <div id="teacher-form" style="display:none;">
+      <div class="role-badge">
+        <div class="role-badge-icon">🖋️</div>
+        <div class="role-badge-text">
+          <strong>Teacher Dashboard</strong>
+          Sign in with your institutional credentials to access the archives.
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Teacher Email</label>
+        <div class="input-wrap">
+          <input type="email" id="t-email" placeholder="you@school.edu" required
+            onkeydown="if(event.key==='Enter')doTeacherLogin()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label">Password</label>
+        <div class="input-wrap" style="position:relative;">
+          <input type="password" id="t-password" placeholder="••••••••" required
+            onkeydown="if(event.key==='Enter')doTeacherLogin()">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <button class="pw-toggle" type="button" onclick="togglePw()" id="pw-toggle-btn" tabindex="-1">Show</button>
+        </div>
+      </div>
+
+      <button class="btn" id="teacher-btn" onclick="doTeacherLogin()">Access Dashboard →</button>
+      <div class="error-msg" id="error-msg"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="card-footer" id="card-footer" style="display:none;">
+      Need an account? <a href="mailto:admin@school.edu">Contact your Administrator</a>
+    </div>
+
+  </div>
+
+  <div class="page-footer">© 2026 Edu-Insight · All Rights Reserved</div>
+
+  <script>
+    function setRole(role) {
+      const slider      = document.getElementById('slider');
+      const studentForm = document.getElementById('student-form');
+      const teacherForm = document.getElementById('teacher-form');
+      const footer      = document.getElementById('card-footer');
+      const tabS        = document.getElementById('tab-student');
+      const tabT        = document.getElementById('tab-teacher');
+
+      if (role === 'teacher') {
+        slider.style.left = 'calc(50%)';
+        tabT.classList.add('active'); tabS.classList.remove('active');
+        studentForm.style.display = 'none';
+        teacherForm.style.display = 'block';
+        footer.style.display = 'block';
+      } else {
+        slider.style.left = '5px';
+        tabS.classList.add('active'); tabT.classList.remove('active');
+        teacherForm.style.display = 'none';
+        studentForm.style.display = 'block';
+        footer.style.display = 'none';
+      }
+      clearError();
+      clearStudentError();
+    }
+
+    function goStudent() {
+      const quizId = document.getElementById('s-quiz-id').value.trim().toUpperCase();
+      const name   = document.getElementById('s-name').value.trim();
+      const btn    = document.getElementById('student-btn');
+
+      if (!quizId || quizId.length !== 6) {
+        showStudentError('Please enter a valid 6-character Join Code (e.g., M7K2P9).');
+        return;
+      }
+      if (!name) {
+        showStudentError('Please enter your full name.');
+        return;
+      }
+
+      clearStudentError();
+      btn.textContent = 'Loading Assessment…';
+      btn.disabled = true;
+
+      // Save credentials for the assessment page
+      sessionStorage.setItem('quiz_id', quizId);
+      sessionStorage.setItem('student_name', name);
+
+      setTimeout(() => { 
+        window.location.href = `take_quiz.html?id=${quizId}&name=${encodeURIComponent(name)}`; 
+      }, 600);
+    }
+
+    function showStudentError(msg) {
+      const el = document.getElementById('s-error-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    
+    function clearStudentError() {
+      const el = document.getElementById('s-error-msg');
+      if (el) el.style.display = 'none';
+    }
+
+    function togglePw() {
+      const input = document.getElementById('t-password');
+      const btn   = document.getElementById('pw-toggle-btn');
+      const show  = input.type === 'password';
+      input.type  = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+    
+    function clearError() {
+      document.getElementById('error-msg').style.display = 'none';
+    }
+
+    async function doTeacherLogin() {
+      const email    = document.getElementById('t-email').value.trim();
+      const password = document.getElementById('t-password').value;
+      const btn      = document.getElementById('teacher-btn');
+
+      if (!email || !password) { showError('Please enter both email and password.'); return; }
+      clearError();
+
+      btn.textContent = 'Verifying credentials…';
+      btn.disabled = true;
+
+      const supabaseUrl = 'https://pyxweopjmuhodbgfecvy.supabase.co';
+      const supabaseKey = 'sb_publishable_rKElQBQyLCnjkoQtlqhTPg_7Nr-vQ-7';
+
+      try {
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+
+        if (error) {
+          showError('Access denied: ' + error.message);
+          btn.textContent = 'Access Dashboard →';
+          btn.disabled = false;
+        } else {
+          btn.textContent = '✓ Verified — Redirecting…';
+          setTimeout(() => { window.location.href = 'teacher_dashboard.html'; }, 600);
+        }
+      } catch (err) {
+        showError('System error — could not reach the authentication server.');
+        btn.textContent = 'Access Dashboard →';
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edu-Insight | Student Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink:       #1A1F24;
+      --crimson:   #9C3838;
+      --parchment: #E3D5C4;
+      --paper:     #F2EBE1;
+      --sepia:     #2A2421;
+      --faded:     #73655A;
+      --border:    #BBA995;
+      --green:     #2b4c3b;
+      --green-bg:  #e8f2ec;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--parchment) 0%, #D4C4AE 100%);
+      color: var(--sepia); min-height: 100vh; padding: 40px 20px;
+    }
+    .page-wrap { max-width: 720px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .brand { font-size: 20px; font-weight: 800; color: var(--ink); text-transform: uppercase; }
+    .btn-outline {
+      background: transparent; border: 2px solid var(--ink); padding: 8px 16px;
+      border-radius: 5px; font-weight: 700; font-size: 12px; cursor: pointer;
+      text-transform: uppercase; color: var(--ink); text-decoration: none;
+    }
+    .btn-outline:hover { background: var(--ink); color: var(--paper); }
+    .card {
+      background: var(--paper); border: 2px solid var(--ink); border-top: 8px solid var(--ink);
+      border-radius: 8px; padding: 32px; box-shadow: 6px 6px 0 rgba(26,31,36,0.12); margin-bottom: 24px;
+    }
+    .card-title { font-size: 22px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+    .card-sub { font-size: 13px; color: var(--faded); font-weight: 500; margin-bottom: 20px; }
+    .result-item {
+      background: var(--parchment); border: 2px solid var(--border); border-left: 6px solid var(--ink);
+      border-radius: 5px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .result-item.pass { border-left-color: var(--green); }
+    .result-title { font-weight: 700; font-size: 15px; color: var(--ink); }
+    .result-meta { font-size: 12px; color: var(--faded); font-weight: 500; margin-top: 2px; }
+    .score-pill {
+      background: var(--paper); border: 2px solid var(--ink); padding: 6px 14px;
+      border-radius: 99px; font-weight: 800; font-size: 14px; color: var(--ink);
+    }
+    .score-pill.pass { background: var(--green-bg); color: var(--green); border-color: var(--green); }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="header">
+      <div class="brand">EI | Student Dashboard</div>
+      <a href="index.html" class="btn-outline">+ Take Another Exam</a>
+    </div>
+
+    <div class="card">
+      <h1 class="card-title">Welcome, <span id="student-name">Candidate</span></h1>
+      <p class="card-sub">Here is your official archival assessment history and performance records.</p>
+      
+      <div id="results-list">
+        <p style="text-align:center; color: var(--faded); padding: 20px 0;">Loading your assessment archives...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const studentName = sessionStorage.getItem('student_name') || 'Candidate';
+    document.getElementById('student-name').textContent = studentName;
+
+    const supabaseUrl = 'https://pyxweopjmuhodbgfecvy.supabase.co';
+    const supabaseKey = 'sb_publishable_rKElQBQyLCnjkoQtlqhTPg_7Nr-vQ-7';
+    const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+    async function loadStudentHistory() {
+      const list = document.getElementById('results-list');
+      
+      try {
+        // Query Supabase for all tests submitted under this student's name
+        const { data, error } = await supabase
+          .from('quiz_results')
+          .select('*')
+          .eq('student_name', studentName)
+          .order('id', { ascending: false });
+
+        if (error || !data || data.length === 0) {
+          list.innerHTML = `<p style="text-align:center; color: var(--faded); padding: 20px 0;">No completed assessments found in the archives yet.</p>`;
+          return;
+        }
+
+        list.innerHTML = '';
+        data.forEach(item => {
+          const pct = Math.round((item.score / item.total_questions) * 100);
+          const isPass = pct >= 50;
+          
+          list.innerHTML += `
+            <div class="result-item ${isPass ? 'pass' : ''}">
+              <div>
+                <div class="result-title">Assessment ID: ${item.quiz_id}</div>
+                <div class="result-meta">Completed by: ${item.student_name}</div>
+              </div>
+              <div class="score-pill ${isPass ? 'pass' : ''}">
+                ${item.score} / ${item.total_questions} (${pct}%)
+              </div>
+            </div>
+          `;
+        });
+      } catch (err) {
+        list.innerHTML = `<p style="text-align:center; color: var(--crimson); padding: 20px 0;">Failed to reach institutional database.</p>`;
+      }
+    }
+
+    window.onload = loadStudentHistory;
+  </script>
+</body>
+</html>

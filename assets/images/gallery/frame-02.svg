@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#281911"/>
+      <stop offset="100%" stop-color="#120B07"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <line x1="0" y1="370" x2="800" y2="370" stroke="#D98A2B" stroke-width="1.2"/><circle cx="560" cy="240" r="64" fill="none" stroke="#B87A4B" stroke-width="1"/><path d="M0 440 Q260 390 520 430 T800 410" fill="none" stroke="#4A3224" stroke-width="1.4"/>
+  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#4A3224" stroke-width="0.8"/>
+  <text x="46" y="60" font-family="monospace" font-size="12" letter-spacing="3" fill="#B87A4B">35mm · f/8.0 · 1/1000s</text>
+  <text x="46" y="556" font-family="Georgia, serif" font-size="22" fill="#F5ECE0" opacity="0.72">Vast Horizons</text>
+</svg>

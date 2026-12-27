@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edu-Insight | Official Examination Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. CORE DESIGN SYSTEM & CSS VARIABLES
+       ========================================================================== */
+    :root {
+      --ink:       #1A1F24;
+      --crimson:   #9C3838;
+      --parchment: #E3D5C4;
+      --paper:     #F2EBE1;
+      --sepia:     #2A2421;
+      --faded:     #73655A;
+      --border:    #BBA995;
+      --green:     #2b4c3b;
+      --warning:   #d97706;
+      --shadow:    8px 8px 0 rgba(26,31,36,0.14);
+      --sm-shadow: 4px 4px 0 rgba(26,31,36,0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--parchment) 0%, #D4C4AE 100%);
+      color: var(--sepia);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ── Decorative Archival Background Marks ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -80px; right: -80px;
+      width: 340px; height: 340px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      opacity: 0.35;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -100px; left: -100px;
+      width: 420px; height: 420px;
+      border: 2px solid var(--border);
+      border-radius: 50%;
+      opacity: 0.25;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-mark {
+      position: fixed;
+      top: 40px; left: 40px;
+      width: 60px; height: 60px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      opacity: 0.2;
+      transform: rotate(18deg);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       2. LAYOUT & MAIN ARCHIVE CARD
+       ========================================================================== */
+    .portal-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 24px;
+      width: 100%;
+      max-width: 1100px;
+      z-index: 10;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-top: 8px solid var(--ink);
+      border-radius: 8px;
+      padding: 36px;
+      box-shadow: var(--shadow);
+      position: relative;
+      animation: riseIn 0.4s ease-out;
+    }
+
+    @keyframes riseIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Wax Seal Accent ── */
+    .wax-seal {
+      position: absolute;
+      top: -22px; right: 32px;
+      width: 44px; height: 44px;
+      background: var(--crimson);
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.2);
+      z-index: 20;
+    }
+    .wax-seal svg { width: 20px; height: 20px; fill: var(--paper); }
+
+    /* ==========================================================================
+       3. HEADER & META INFORMATION
+       ========================================================================== */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 38px; height: 38px;
+      background: var(--ink);
+      color: var(--paper);
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 6px;
+      border: 2px solid var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 rgba(26,31,36,0.2);
+    }
+    .logo-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .student-meta {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+    .meta-item {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+    .meta-item span {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--faded);
+      letter-spacing: 0.1em;
+      margin-bottom: 2px;
+    }
+
+    .code-tag {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 8px 14px;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      box-shadow: 2px 2px 0 rgba(26,31,36,0.18);
+    }
+
+    /* ── Stamp Divider ── */
+    .stamp-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 24px 0;
+    }
+    .stamp-divider::before,
+    .stamp-divider::after {
+      content: ''; flex: 1; height: 2px;
+      background: repeating-linear-gradient(
+        90deg, var(--border) 0px, var(--border) 6px, transparent 6px, transparent 10px
+      );
+    }
+    .stamp-divider span {
+      font-size: 10px; font-weight: 700;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--faded); white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       4. TIMER & ANTI-CHEAT BANNER
+       ========================================================================== */
+    .status-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--parchment);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      font-weight: 700;
+    }
+
+    .timer-display {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-display.warning {
+      color: var(--crimson);
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    .integrity-badge {
+      font-size: 11px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .integrity-badge.violation { color: var(--crimson); }
+
+    /* ==========================================================================
+       5. QUESTION PALETTE SIDEBAR
+       ========================================================================== */
+    .palette-card {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-top: 8px solid var(--ink);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      height: fit-content;
+      position: sticky;
+      top: 24px;
+    }
+
+    .palette-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--border);
+    }
+
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .palette-btn {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--parchment);
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sepia);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .palette-btn:hover { border-color: var(--ink); transform: translateY(-2px); }
+    .palette-btn.answered { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .palette-btn.flagged { background: var(--warning); color: #fff; border-color: var(--ink); }
+    .palette-btn.current { box-shadow: 0 0 0 2px var(--crimson); }
+
+    .palette-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--faded);
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .legend-box { width: 12px; height: 12px; border: 1px solid var(--border); border-radius: 2px; }
+    .legend-box.ans { background: var(--ink); }
+    .legend-box.flg { background: var(--warning); }
+
+    /* ==========================================================================
+       6. QUESTION BLOCKS & INTERACTIVE OPTIONS
+       ========================================================================== */
+    .quiz-title {
+      font-size: 24px; font-weight: 800; color: var(--ink);
+      margin-bottom: 6px; text-transform: uppercase;
+    }
+    .quiz-desc {
+      font-size: 14px; color: var(--faded); margin-bottom: 28px;
+      line-height: 1.5; font-weight: 500;
+    }
+
+    .question-block {
+      background: var(--parchment);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 3px 3px 0 rgba(26,31,36,0.05);
+      position: relative;
+    }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+    .q-text {
+      font-size: 16px; font-weight: 700; color: var(--ink);
+      line-height: 1.4; flex: 1;
+    }
+
+    .flag-btn {
+      background: none;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--faded);
+      cursor: pointer;
+      display: flex; align-items: center; gap: 4px;
+      transition: all 0.15s;
+    }
+    .flag-btn:hover { border-color: var(--ink); color: var(--ink); }
+    .flag-btn.active { background: var(--warning); color: #fff; border-color: var(--ink); }
+
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--paper);
+      border: 2px solid var(--border);
+      padding: 14px 18px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.18s;
+      position: relative;
+    }
+    .option-label:hover { border-color: var(--ink); transform: translateX(4px); }
+    
+    .option-label:has(input[type="radio"]:checked) {
+      border-color: var(--ink);
+      background: #EBE1D5;
+      font-weight: 700;
+      box-shadow: var(--sm-shadow);
+    }
+    
+    .option-label input[type="radio"] {
+      accent-color: var(--ink);
+      width: 18px; height: 18px;
+      flex-shrink: 0;
+    }
+
+    .opt-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px;
+      background: var(--parchment);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px; font-weight: 800; color: var(--ink);
+      flex-shrink: 0;
+    }
+    .option-label:has(input[type="radio"]:checked) .opt-badge {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+
+    /* ==========================================================================
+       7. BUTTONS & ACTIONS
+       ========================================================================== */
+    .action-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 2px dashed var(--border);
+      gap: 16px;
+    }
+
+    .btn {
+      padding: 16px 28px;
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 5px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: var(--sm-shadow);
+      transition: all 0.2s;
+    }
+    .btn:hover { background: var(--paper); color: var(--ink); transform: translateY(-2px); }
+    
+    .btn-crimson {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #fff;
+      box-shadow: 4px 4px 0 rgba(156,56,56,0.22);
+    }
+    .btn-crimson:hover { background: var(--paper); color: var(--crimson); }
+    .btn:disabled { background: var(--border); border-color: var(--border); color: var(--faded); cursor: not-allowed; box-shadow: none; transform: none; }
+
+    /* ==========================================================================
+       8. MODALS & OVERLAYS
+       ========================================================================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(26, 31, 36, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-top: 8px solid var(--ink);
+      border-radius: 8px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 12px 12px 0 rgba(0,0,0,0.3);
+      text-align: center;
+      animation: modalScale 0.25s ease-out;
+    }
+    @keyframes modalScale {
+      from { transform: scale(0.9); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-title { font-size: 20px; font-weight: 800; color: var(--ink); margin-bottom: 12px; text-transform: uppercase; }
+    .modal-text { font-size: 14px; color: var(--faded); margin-bottom: 24px; line-height: 1.5; }
+    .modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+    /* ── Toast Notifications ── */
+    #toast-container {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      z-index: 1000;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 12px 20px;
+      border-radius: 5px;
+      border-left: 6px solid var(--crimson);
+      font-size: 13px; font-weight: 600;
+      box-shadow: var(--sm-shadow);
+      animation: slideInRight 0.3s forwards;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to   { transform: translateX(0); opacity: 1; }
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 880px) {
+      .portal-layout { grid-template-columns: 1fr; }
+      .palette-card { position: relative; top: 0; order: -1; }
+      .header-bar { flex-direction: column; }
+    }
+    @media (max-width: 480px) {
+      .card { padding: 24px 16px; }
+      .action-footer { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-mark"></div>
+
+  <!-- Main Examination Portal Layout -->
+  <div class="portal-layout" id="portal-layout">
+    
+    <!-- Left Column: Assessment Content -->
+    <div class="card">
+      <div class="wax-seal">
+        <svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+      </div>
+
+      <div class="header-bar">
+        <div class="brand">
+          <div class="logo-mark">EI</div>
+          <div class="logo-name">Edu-Insight</div>
+        </div>
+        <div class="student-meta">
+          <div class="meta-item">
+            <span>Candidate Name</span>
+            <div id="display-name">Loading...</div>
+          </div>
+          <div class="code-tag" id="display-code">------</div>
+        </div>
+      </div>
+
+      <div class="stamp-divider"><span>Official Archival Examination</span></div>
+
+      <!-- Live Status & Timer Bar -->
+      <div class="status-panel">
+        <div class="timer-display" id="timer-display">
+          <span>⏳ Time Remaining:</span>
+          <strong id="time-text">30:00</strong>
+        </div>
+        <div class="integrity-badge" id="integrity-badge">
+          <span>🛡️ Proctored Session Active</span>
+        </div>
+      </div>
+
+      <!-- Question Rendering Area -->
+      <div id="content-area">
+        <div style="text-align:center; padding: 60px 20px; font-weight:700; color:var(--faded);">
+          ⏳ Accessing secure archival servers... Please stand by.
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="action-footer" id="action-footer" style="display:none;">
+        <button type="button" class="btn" onclick="saveProgress(true)">Save Progress</button>
+        <button type="button" class="btn btn-crimson" onclick="confirmSubmit()">Submit Assessment ✦</button>
+      </div>
+    </div>
+
+    <!-- Right Column: Navigation Palette -->
+    <div class="palette-card" id="palette-card" style="display:none;">
+      <div class="palette-title">Question Palette</div>
+      <div class="palette-grid" id="palette-grid"></div>
+      <div class="palette-legend">
+        <div class="legend-item"><div class="legend-box ans"></div> Answered</div>
+        <div class="legend-item"><div class="legend-box flg"></div> Flagged for Review</div>
+        <div class="legend-item"><div class="legend-box"></div> Unanswered</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Submission Confirmation Modal -->
+  <div class="modal-overlay" id="submit-modal">
+    <div class="modal-card">
+      <div class="modal-title">Conclude Assessment?</div>
+      <div class="modal-text" id="modal-summary-text">
+        You are about to submit your examination archive. No further modifications will be permitted after submission.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" onclick="closeModal()">Return to Exam</button>
+        <button type="button" class="btn btn-crimson" id="final-submit-btn" onclick="executeSubmission()">Confirm & Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script>
+    /* ==========================================================================
+       10. STATE MANAGEMENT & ARCHIVAL STORAGE
+       ========================================================================== */
+    const urlParams = new URLSearchParams(window.location.search);
+    const quizId = urlParams.get('id') || sessionStorage.getItem('quiz_id') || 'M7K2P9';
+    const studentName = urlParams.get('name') || sessionStorage.getItem('student_name') || 'Candidate';
+
+    let quizData = null;
+    let userAnswers = {};
+    let flaggedQuestions = new Set();
+    let timerInterval = null;
+    let timeRemaining = 1800; // Default 30 minutes in seconds
+    let infractions = 0;
+    let isSubmitted = false;
+
+    // Initialize UI Labels
+    document.getElementById('display-name').textContent = studentName;
+    document.getElementById('display-code').textContent = `CODE: ${quizId}`;
+
+   /* ==========================================================================
+       11. BACKEND COMMUNICATION & ABSOLUTE FAIL-SAFE
+       ========================================================================== */
+    function getFallbackData() {
+      showToast("Notice: Offline archival mode activated.", false);
+      return {
+        title: "Computer Science & Systems Architecture",
+        description: "Select the most appropriate technical response for each item. Ensure all flagged queries are reviewed prior to final archival submission.",
+        duration_minutes: 30,
+        questions: [
+          { id: "q1", question: "Which component is primarily responsible for performing arithmetic and logical operations inside the CPU?", options: ["Control Unit (CU)", "Arithmetic Logic Unit (ALU)", "Memory Management Unit (MMU)", "Direct Memory Access (DMA)"] },
+          { id: "q2", question: "In relational database design, what property ensures that all transactions either complete entirely or fail completely?", options: ["Atomicity", "Consistency", "Isolation", "Durability"] },
+          { id: "q3", question: "What is the computational time complexity of searching an element in a balanced Binary Search Tree (BST)?", options: ["O(n)", "O(n log n)", "O(log n)", "O(1)"] },
+          { id: "q4", question: "Which HTTP status code explicitly denotes that the server is temporarily unable to handle the request due to maintenance or overloading?", options: ["400 Bad Request", "403 Forbidden", "500 Internal Server Error", "503 Service Unavailable"] },
+          { id: "q5", question: "During asymmetric encryption, which cryptographic key must the sender utilize to securely encrypt a message intended for the receiver?", options: ["The Sender's Private Key", "The Sender's Public Key", "The Receiver's Private Key", "The Receiver's Public Key"] },
+          { id: "q6", question: "What memory allocation protocol is executed when a JavaScript engine reclaims inaccessible heap memory automatically?", options: ["Stack Overflowing", "Garbage Collection", "Pointer Reassignment", "Memory Paging"] }
+        ]
+      };
+    }
+
+async function initializeAssessment() {
+  function launchUI() {
+      if (quizData && quizData.duration_minutes) {
+        timeRemaining = quizData.duration_minutes * 60;
+      }
+      loadSavedProgress();
+      renderAssessment();
+      startTimer();
+      setupIntegrityProctoring();
+    }
+      try {
+        const controller = new AbortController();
+        const fetchTimeout = setTimeout(() => controller.abort(), 15000); // Expanded to 15 seconds for Render cold-starts
+        
+        const response = await fetch(`https://edu-insight-backend-2-1.onrender.com/quiz/${quizId}`, {
+          signal: controller.signal
+        });
+        clearTimeout(fetchTimeout);
+
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}: Quiz ID '${quizId}' not found in Supabase database.`);
+        }
+
+        const rawData = await response.json();
+        
+        // Safely Unpack Supabase Database Row
+        let unpackedQuestions = [];
+        if (rawData && rawData.quiz_data) {
+          const parsedData = typeof rawData.quiz_data === 'string' 
+            ? JSON.parse(rawData.quiz_data) 
+            : rawData.quiz_data;
+          unpackedQuestions = parsedData.questions || [];
+        } else if (rawData && rawData.questions) {
+          unpackedQuestions = rawData.questions;
+        }
+
+        if (!unpackedQuestions || unpackedQuestions.length === 0) {
+          throw new Error("No valid questions found inside the database row for this quiz.");
+        }
+
+        // Sanitize options to strict strings to prevent .replace() crashes
+        unpackedQuestions.forEach(q => {
+           if (q.options) {
+               q.options = q.options.map(opt => String(opt));
+           }
+        });
+
+        quizData = {
+          title: `${rawData.subject || 'Assessment'} — ${rawData.topic || 'General'}`,
+          description: `Official Archival Assessment for Grade ${rawData.grade || 'General'} (${rawData.difficulty || 'Medium'} Difficulty). Select the most appropriate response.`,
+          duration_minutes: 30,
+          questions: unpackedQuestions
+        };
+
+        // Launch the User Interface
+        launchUI();
+
+      } catch (error) {
+        console.error("Critical Assessment Load Error:", error);
+        
+        // WIPE THE LOADING SCREEN AND FORCE THE ERROR TO DISPLAY!
+        document.getElementById('content-area').innerHTML = `
+          <div style="text-align:center; padding: 40px 20px; color: var(--crimson);">
+            <div style="font-size: 40px; margin-bottom: 12px;">⚠️</div>
+            <h2 style="font-weight: 800; margin-bottom: 10px;">System Malfunction</h2>
+            <p style="font-weight:600; color: var(--sepia); margin-bottom: 24px;">The assessment failed to securely load.</p>
+            <div style="background:var(--red-bg); padding: 16px 24px; border:2px solid var(--crimson); border-radius: 6px; text-align:left; display:inline-block; max-width: 100%; word-wrap: break-word;">
+              <strong style="font-size:12px; text-transform:uppercase; letter-spacing:0.1em;">Diagnostic Code:</strong><br>
+              <span style="font-family: monospace; font-size: 14px;">${error.message}</span>
+            </div>
+            <br><br>
+            <button class="btn btn-crimson" onclick="window.location.href='index.html'">← Return to Login</button>
+          </div>
+        `;
+      }
+    }
+
+    /* ==========================================================================
+       12. RENDERING & UI GENERATION
+       ========================================================================== */
+    function renderAssessment() {
+      const container = document.getElementById('content-area');
+      const palette = document.getElementById('palette-grid');
+      const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+      let html = `
+        <div class="quiz-title">${quizData.title}</div>
+        <div class="quiz-desc">${quizData.description}</div>
+        <form id="examination-form">
+      `;
+
+      palette.innerHTML = '';
+
+      quizData.questions.forEach((q, index) => {
+        const qNum = index + 1;
+        const savedAns = userAnswers[`q_${index}`] || "";
+        const isFlagged = flaggedQuestions.has(`q_${index}`);
+
+        // Build Question HTML
+        html += `
+          <div class="question-block" id="question-anchor-${index}">
+            <div class="q-header">
+              <div class="q-text">${qNum}. ${q.question}</div>
+              <button type="button" class="flag-btn ${isFlagged ? 'active' : ''}" id="flag-btn-${index}" onclick="toggleFlag(${index})">
+                🚩 ${isFlagged ? 'Flagged' : 'Flag for Review'}
+              </button>
+            </div>
+            <div class="options-list">
+        `;
+
+        q.options.forEach((opt, optIdx) => {
+          const isChecked = savedAns === opt ? 'checked' : '';
+          html += `
+            <label class="option-label" onclick="handleOptionSelect(${index}, '${opt.replace(/'/g, "\\'")}')">
+              <input type="radio" name="q_${index}" value="${opt}" ${isChecked} required>
+              <span class="opt-badge">${letters[optIdx]}</span>
+              <span>${opt}</span>
+            </label>
+          `;
+        });
+
+        html += `</div></div>`;
+
+        // Build Palette Button
+        const btnClass = savedAns ? 'answered' : (isFlagged ? 'flagged' : '');
+        palette.innerHTML += `
+          <button type="button" class="palette-btn ${btnClass}" id="palette-btn-${index}" onclick="scrollToQuestion(${index})">
+            ${qNum}
+          </button>
+        `;
+      });
+
+      html += `</form>`;
+      container.innerHTML = html;
+      document.getElementById('action-footer').style.display = 'flex';
+      document.getElementById('palette-card').style.display = 'block';
+    }
+
+    /* ==========================================================================
+       13. INTERACTIVITY & PROGRESS TRACKING
+       ========================================================================== */
+    function handleOptionSelect(qIndex, value) {
+      if (isSubmitted) return;
+      userAnswers[`q_${qIndex}`] = value;
+      
+      // Update Palette
+      const paletteBtn = document.getElementById(`palette-btn-${qIndex}`);
+      if (paletteBtn) {
+        paletteBtn.classList.add('answered');
+        if (flaggedQuestions.has(`q_${qIndex}`)) paletteBtn.classList.add('flagged');
+      }
+      saveProgress(false);
+    }
+
+    function toggleFlag(qIndex) {
+      if (isSubmitted) return;
+      const key = `q_${qIndex}`;
+      const btn = document.getElementById(`flag-btn-${qIndex}`);
+      const paletteBtn = document.getElementById(`palette-btn-${qIndex}`);
+
+      if (flaggedQuestions.has(key)) {
+        flaggedQuestions.delete(key);
+        btn.classList.remove('active');
+        btn.innerHTML = '🚩 Flag for Review';
+        if (paletteBtn) paletteBtn.classList.remove('flagged');
+      } else {
+        flaggedQuestions.add(key);
+        btn.classList.add('active');
+        btn.innerHTML = '🚩 Flagged';
+        if (paletteBtn) paletteBtn.classList.add('flagged');
+        showToast(`Question ${qIndex + 1} flagged for review.`);
+      }
+      saveProgress(false);
+    }
+
+    function scrollToQuestion(index) {
+      const el = document.getElementById(`question-anchor-${index}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.style.transition = 'box-shadow 0.3s';
+        el.style.boxShadow = '0 0 0 3px var(--crimson)';
+        setTimeout(() => el.style.boxShadow = '3px 3px 0 rgba(26,31,36,0.05)', 1500);
+      }
+    }
+
+    /* ==========================================================================
+       14. LOCAL STORAGE CACHING
+       ========================================================================== */
+    function saveProgress(showNotification = false) {
+      if (isSubmitted) return;
+      const cacheData = {
+        answers: userAnswers,
+        flags: Array.from(flaggedQuestions),
+        time: timeRemaining
+      };
+      localStorage.setItem(`edu_cache_${quizId}`, JSON.stringify(cacheData));
+      if (showNotification) showToast("Progress archived locally.");
+    }
+
+    function loadSavedProgress() {
+      const cached = localStorage.getItem(`edu_cache_${quizId}`);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (parsed.answers) userAnswers = parsed.answers;
+          if (parsed.flags) flaggedQuestions = new Set(parsed.flags);
+          if (parsed.time && parsed.time > 0) timeRemaining = parsed.time;
+          showToast("Previous session progress restored.");
+        } catch (e) {
+          console.error("Failed to parse cached session:", e);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       15. EXAMINATION TIMER & AUTO-SUBMIT
+       ========================================================================== */
+    function startTimer() {
+      const display = document.getElementById('time-text');
+      const timerContainer = document.getElementById('timer-display');
+
+      timerInterval = setInterval(() => {
+        if (timeRemaining <= 0) {
+          clearInterval(timerInterval);
+          display.textContent = "00:00";
+          showToast("Time expired! Submitting archive automatically.", true);
+          executeSubmission();
+          return;
+        }
+
+        timeRemaining--;
+        const mins = Math.floor(timeRemaining / 60);
+        const secs = timeRemaining % 60;
+        display.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+        // Add visual pulse warning when under 5 minutes
+        if (timeRemaining <= 300 && !timerContainer.classList.contains('warning')) {
+          timerContainer.classList.add('warning');
+          showToast("Warning: Less than 5 minutes remaining!", true);
+        }
+
+        // Auto-save progress silently every 30 seconds
+        if (timeRemaining % 30 === 0) saveProgress(false);
+      }, 1000);
+    }
+
+    /* ==========================================================================
+       16. ANTI-CHEAT & PROCTORING INTEGRITY
+       ========================================================================== */
+    function setupIntegrityProctoring() {
+      // 1. Detect Tab Switching / Minimizing
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden && !isSubmitted) {
+          infractions++;
+          const badge = document.getElementById('integrity-badge');
+          badge.classList.add('violation');
+          badge.innerHTML = `⚠️ Violation Recorded (${infractions})`;
+          showToast(`Proctor Warning: Tab switching is forbidden! (${infractions} logged)`, true);
+        }
+      });
+
+      // 2. Prevent Copy / Paste / Cut
+      ['copy', 'cut', 'paste'].forEach(evt => {
+        document.addEventListener(evt, (e) => {
+          if (!isSubmitted) {
+            e.preventDefault();
+            showToast("Clipboard operations are disabled during examination.", true);
+          }
+        });
+      });
+
+      // 3. Prevent Context Menu (Right Click)
+      document.addEventListener('contextmenu', (e) => {
+        if (!isSubmitted) e.preventDefault();
+      });
+    }
+
+    /* ==========================================================================
+       17. SUBMISSION MODAL & REPORT CARD GENERATION
+       ========================================================================== */
+    function confirmSubmit() {
+      const totalQ = quizData.questions.length;
+      const answeredQ = Object.keys(userAnswers).length;
+      const flaggedQ = flaggedQuestions.size;
+      const unansweredQ = totalQ - answeredQ;
+
+      let summaryHtml = `
+        You have answered <strong>${answeredQ} of ${totalQ}</strong> questions.<br>
+      `;
+      if (unansweredQ > 0) summaryHtml += `<span style="color:var(--crimson);">⚠️ ${unansweredQ} question(s) remain unanswered!</span><br>`;
+      if (flaggedQ > 0) summaryHtml += `🚩 You have <strong>${flaggedQ}</strong> question(s) currently flagged for review.<br>`;
+      summaryHtml += `<br>Are you certain you wish to finalize your submission?`;
+
+      document.getElementById('modal-summary-text').innerHTML = summaryHtml;
+      document.getElementById('submit-modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('submit-modal').classList.remove('active');
+    }
+
+    async function executeSubmission() {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      clearInterval(timerInterval);
+      closeModal();
+
+      const submitBtn = document.querySelector('.btn-crimson');
+      if (submitBtn) submitBtn.disabled = true;
+
+      showToast("Transmitting archival data to secure server...");
+
+      // 1. Calculate the student's score
+      let calculatedScore = 0;
+      const totalQuestions = quizData.questions.length;
+
+      quizData.questions.forEach((q, idx) => {
+        const studentAns = userAnswers[`q_${idx}`];
+        if (studentAns === q.answer) {
+          calculatedScore++;
+        }
+      });
+
+      // 2. Format the payload strictly to match FastAPI's QuizSubmission model
+      const payload = {
+        quiz_id: quizId,
+        student_name: studentName,
+        score: calculatedScore,
+        total_questions: totalQuestions,
+        student_answers: userAnswers
+      };
+
+      console.log("Transmitting Payload to Supabase:", payload);
+
+      // 3. ACTUALLY SEND THE DATA TO THE BACKEND!
+      try {
+        const response = await fetch("https://edu-insight-backend-2-1.onrender.com/submit-quiz", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+          throw new Error("Server rejected submission.");
+        }
+
+        showToast("✓ Assessment successfully archived in institutional database.");
+        localStorage.removeItem(`edu_cache_${quizId}`);
+      } catch (error) {
+        console.error("Submission error:", error);
+        showToast("⚠️ Offline fallback: Saved locally. Inform instructor.", true);
+      }
+
+      // 4. Render Final Archival Report Card (Passing time spent for the display receipt)
+      setTimeout(() => renderReportCard({
+        ...payload,
+        time_spent_seconds: (quizData.duration_minutes * 60) - timeRemaining,
+        proctor_infractions: infractions
+      }), 1200);
+    }
+
+      function renderReportCard(payload) {
+      const totalQ = quizData.questions.length;
+      const answeredQ = Object.keys(payload.answers || {}).length;
+      const minsSpent = Math.floor(payload.time_spent_seconds / 60);
+      const secsSpent = payload.time_spent_seconds % 60;
+
+      const container = document.getElementById('content-area');
+      container.innerHTML = `
+        <div style="text-align:center; padding: 20px 0;">
+          <div style="font-size: 48px; margin-bottom: 12px;">📜</div>
+          <div class="quiz-title" style="color:var(--green);">Examination Concluded</div>
+          <p class="quiz-desc">Your assessment archive has been securely logged into the institutional registry.</p>
+          
+          <div style="background:var(--parchment); border:2px solid var(--ink); border-radius:8px; padding:24px; text-align:left; margin: 24px 0;">
+            <div style="font-weight:800; border-bottom:2px dashed var(--border); padding-bottom:12px; margin-bottom:12px; font-size:16px;">
+              ARCHIVAL RECEIPT: #${Math.floor(100000 + Math.random() * 900000)}
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; font-size:14px; font-weight:600;">
+              <div>Candidate: <span style="color:var(--faded);">${studentName}</span></div>
+              <div>Join Code: <span style="color:var(--faded);">${quizId}</span></div>
+              <div>Questions Answered: <span style="color:var(--faded);">${answeredQ} / ${totalQ}</span></div>
+              <div>Time Elapsed: <span style="color:var(--faded);">${minsSpent}m ${secsSpent}s</span></div>
+              <div>Proctor Infractions: <span style="${payload.proctor_infractions > 0 ? 'color:var(--crimson); font-weight:800;' : 'color:var(--green);'}">${payload.proctor_infractions} logged</span></div>
+              <div>Timestamp: <span style="color:var(--faded); font-size:12px;">${new Date().toLocaleTimeString()}</span></div>
+            </div>
+          </div>
+
+          <!-- 👇 VISIBLE DASHBOARD BUTTON DIRECTLY ON THE RECEIPT 👇 -->
+          <div style="display:flex; gap:16px; justify-content:center; margin-top:28px; flex-wrap: wrap;">
+            <button type="button" class="btn" onclick="window.print()">Print Receipt 🖨️</button>
+            <button type="button" class="btn btn-crimson" onclick="window.location.href='student_dashboard.html'">Go to My Dashboard →</button>
+          </div>
+        </div>
+      `;
+
+      // Hide the old exam footer and question sidebar
+      document.getElementById('action-footer').style.display = 'none';
+      document.getElementById('palette-card').style.display = 'none';
+      document.getElementById('portal-layout').style.gridTemplateColumns = '1fr';
+    }
+
+    /* ==========================================================================
+       18. TOAST NOTIFICATION HELPER
+       ========================================================================== */
+    function showToast(message, isAlert = false) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      if (isAlert) toast.style.borderLeftColor = 'var(--warning)';
+      toast.textContent = message;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        toast.style.transition = 'all 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Launch Application
+    window.onload = initializeAssessment;
+  </script>
+</body>
+</html>

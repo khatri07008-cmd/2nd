@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <rect width="960" height="600" fill="#120B07"/>
+  <g stroke="#4A3224" stroke-width="0.7" opacity="0.5">
+    <line x1="0" y1="100" x2="960" y2="100"/><line x1="0" y1="200" x2="960" y2="200"/>
+    <line x1="0" y1="300" x2="960" y2="300"/><line x1="0" y1="400" x2="960" y2="400"/>
+    <line x1="0" y1="500" x2="960" y2="500"/>
+    <line x1="160" y1="0" x2="160" y2="600"/><line x1="320" y1="0" x2="320" y2="600"/>
+    <line x1="480" y1="0" x2="480" y2="600"/><line x1="640" y1="0" x2="640" y2="600"/>
+    <line x1="800" y1="0" x2="800" y2="600"/>
+  </g>
+  <text x="480" y="52" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#F5ECE0">AiiS Embedded Control Schematic</text>
+  <!-- MCU Center -->
+  <rect x="370" y="180" width="220" height="240" fill="#1E130D" stroke="#D98A2B" stroke-width="1.6"/>
+  <text x="480" y="218" text-anchor="middle" font-family="monospace" font-size="15" letter-spacing="3" fill="#F5ECE0">ESP32-WROOM</text>
+  <text x="480" y="242" text-anchor="middle" font-family="monospace" font-size="11" fill="#B87A4B">AI PREDICTIVE ENGINE</text>
+  <line x1="390" y1="262" x2="570" y2="262" stroke="#4A3224"/>
+  <text x="392" y="294" font-family="monospace" font-size="11" fill="#C4B39E">GPIO 34 · ADC_MOIST</text>
+  <text x="392" y="330" font-family="monospace" font-size="11" fill="#C4B39E">GPIO 04 · DHT11_BUS</text>
+  <text x="392" y="366" font-family="monospace" font-size="11" fill="#C4B39E">GPIO 26 · RELAY_OUT</text>
+  <text x="392" y="402" font-family="monospace" font-size="11" fill="#D98A2B">WIFI AP · 192.168.4.1</text>
+
+  <!-- Left Inputs -->
+  <rect x="85" y="175" width="185" height="90" fill="#170E09" stroke="#B87A4B" stroke-width="1.2"/>
+  <text x="177" y="212" text-anchor="middle" font-family="monospace" font-size="12" fill="#F5ECE0">SOIL MOISTURE</text>
+  <text x="177" y="236" text-anchor="middle" font-family="monospace" font-size="10" fill="#B87A4B">ANALOG 0-3.3V</text>
+  <path d="M270 220 L320 220 L320 290 L370 290" fill="none" stroke="#B87A4B" stroke-width="1.5"/>
+
+  <rect x="85" y="315" width="185" height="90" fill="#170E09" stroke="#B87A4B" stroke-width="1.2"/>
+  <text x="177" y="352" text-anchor="middle" font-family="monospace" font-size="12" fill="#F5ECE0">DHT11 SENSOR</text>
+  <text x="177" y="376" text-anchor="middle" font-family="monospace" font-size="10" fill="#B87A4B">TEMP + HUMIDITY</text>
+  <path d="M270 360 L335 360 L335 326 L370 326" fill="none" stroke="#B87A4B" stroke-width="1.5"/>
+
+  <!-- Right Actuators & Power -->
+  <rect x="690" y="175" width="185" height="90" fill="#170E09" stroke="#D98A2B" stroke-width="1.2"/>
+  <text x="782" y="212" text-anchor="middle" font-family="monospace" font-size="12" fill="#F5ECE0">SOLAR MPPT</text>
+  <text x="782" y="236" text-anchor="middle" font-family="monospace" font-size="10" fill="#D98A2B">12V LiFePO4 + 5V REG</text>
+  <path d="M690 220 L590 220" fill="none" stroke="#D98A2B" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+  <rect x="690" y="315" width="185" height="90" fill="#170E09" stroke="#F5ECE0" stroke-width="1.2"/>
+  <text x="782" y="352" text-anchor="middle" font-family="monospace" font-size="12" fill="#F5ECE0">OPTO RELAY + PUMP</text>
+  <text x="782" y="376" text-anchor="middle" font-family="monospace" font-size="10" fill="#C4B39E">AUTOMATED FLOW</text>
+  <path d="M590 362 L690 362" fill="none" stroke="#F5ECE0" stroke-width="1.5"/>
+
+  <text x="480" y="535" text-anchor="middle" font-family="monospace" font-size="11" letter-spacing="3" fill="#B87A4B">SCHEMATIC REF · ATL LAB MUGHALSARAI · REV 2.4</text>
+</svg>

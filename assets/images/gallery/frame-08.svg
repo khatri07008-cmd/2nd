@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#281911"/>
+      <stop offset="100%" stop-color="#120B07"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#g)"/>
+  <line x1="0" y1="260" x2="800" y2="260" stroke="#B87A4B" stroke-width="1"/><path d="M0 320 Q200 300 400 325 T800 318" fill="none" stroke="#D98A2B" stroke-width="1.2"/><path d="M0 375 Q220 355 440 380 T800 370" fill="none" stroke="#4A3224" stroke-width="1"/><path d="M160 260 L210 190 L265 260 M520 260 L570 175 L625 260" fill="none" stroke="#C4B39E" stroke-width="0.9"/>
+  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#4A3224" stroke-width="0.8"/>
+  <text x="46" y="60" font-family="monospace" font-size="12" letter-spacing="3" fill="#B87A4B">24mm · f/5.6 · 1/400s</text>
+  <text x="46" y="556" font-family="Georgia, serif" font-size="22" fill="#F5ECE0" opacity="0.72">River Vistas</text>
+</svg>
